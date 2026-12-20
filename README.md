@@ -26,16 +26,16 @@ Compose reads three settings from the root `.env` file. Exported shell variables
 
 | Variable | Example | Purpose |
 | --- | --- | --- |
-| `BACKEND_PORT` | `8080` | Host port mapped to Spring Boot on container port 8080. |
-| `FRONTEND_PORT` | `3000` | Host port mapped to Nginx on container port 80. |
-| `API_BASE_URL` | `http://localhost:8080/api` | API address reachable from the browser, passed to React at build time. |
+| `BACKEND_PORT` | `8081` | Host port mapped to Spring Boot on container port 8080. |
+| `FRONTEND_PORT` | `9090` | Host port mapped to Nginx on container port 80. |
+| `API_BASE_URL` | `http://localhost:8081/api` | API address reachable from the browser, passed to React at build time. |
 
-If you change `BACKEND_PORT`, update `API_BASE_URL` to match and rerun `docker compose up --build`. Use a hostname the browser can reach when accessing the app remotely. Keep credentials out of the frontend URL.
+If you change `BACKEND_PORT`, the example URL follows it automatically. Rerun `docker compose up --build`. Use a hostname the browser can reach when accessing the app remotely. Keep credentials out of the frontend URL.
 
 With the example settings:
 
-- Backend available at `http://localhost:8080`
-- Frontend (Nginx build) at `http://localhost:3000`
+- Backend available at `http://localhost:8081`
+- Frontend (Nginx build) at `http://localhost:9090`
 
 ## Local development
 ### Backend

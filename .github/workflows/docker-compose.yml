@@ -12,6 +12,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+    - name: Configure Compose ports
+      run: cp .env.example .env
     - name: Build and start services
       run: docker compose up --build -d
     - name: Wait for services to be ready
