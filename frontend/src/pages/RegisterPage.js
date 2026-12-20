@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 
 // material-ui
 import { Paper, Typography, Grid } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import authError from "./authError";
 import AlternateEmailIcon from "@mui/icons-material/AlternateEmail";
 import PersonIcon from "@mui/icons-material/Person";
 import AppRegistrationIcon from "@mui/icons-material/AppRegistration";
@@ -22,9 +22,7 @@ import axios from "axios";
 import { useSnackbar } from "notistack";
 
 export default function RegisterTab(props) {
-  const [errorFlag, setErrorFlag] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
+  const { enqueueSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
   return (
@@ -50,24 +48,21 @@ export default function RegisterTab(props) {
             .required("Wymagane")
         })}
         onSubmit={(values) => {
-          axios
+          return axios
             .post(`${BASE_URL}/auth/signup`, {
               username: values.username,
               email: values.email,
               password: values.password
             })
-            .then((res) => {
-              if (res.data.authenticationToken) {
-                localStorage.setItem("user", JSON.stringify(res.data));
-              }
+            .then(() => {
               enqueueSnackbar(
                 "Zarejestrowano pomyślnie! Od teraz możesz logować się na stronie.",
                 { variant: "success" }
               );
-              navigate("/login");
+              navigate("/auth/login");
             })
             .catch(function (error) {
-              enqueueSnackbar(error.response.data, {
+              enqueueSnackbar(authError(error), {
                 variant: "error"
               });
             });

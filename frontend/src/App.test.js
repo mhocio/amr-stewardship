@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import { SnackbarProvider } from "notistack";
+import App from "./App";
 
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+test("a signed-out visitor can open the login form", () => {
+  window.history.replaceState({}, "", "/auth/login");
+  render(<SnackbarProvider><App /></SnackbarProvider>);
+  expect(screen.getByRole("button", { name: /zaloguj/i })).toBeInTheDocument();
 });

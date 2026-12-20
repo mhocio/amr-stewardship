@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 // material-ui
 import { Paper, Button, Typography, Grid } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import authError from "./authError";
 import PersonIcon from "@mui/icons-material/Person";
 import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import LoginIcon from "@mui/icons-material/Login";
@@ -23,14 +23,14 @@ import axios from "axios";
 
 export default function LoginTab() {
   const { loading, setLoading } = useLoading();
-  const nagivate = useNavigate();
-  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
+  const navigate = useNavigate();
+  const { enqueueSnackbar } = useSnackbar();
 
   return (
     <>
       <DrawerHeader />
       <Formik
-        initialValues={{ email: "", password: "" }}
+        initialValues={{ username: "", password: "" }}
         validationSchema={Yup.object({
           username: Yup.string("Niepoprawna nazwa użytkownika").required(
             "Wymagane"
@@ -39,7 +39,7 @@ export default function LoginTab() {
         })}
         onSubmit={(values) => {
           setLoading(true);
-          axios
+          return axios
             .post(`${BASE_URL}/auth/login`, {
               username: values.username,
               password: values.password
@@ -48,15 +48,14 @@ export default function LoginTab() {
               if (res.data.authenticationToken) {
                 localStorage.setItem("user", JSON.stringify(res.data));
               }
-              setLoading(false);
               window.location.reload();
             })
             .catch((error) => {
-              setLoading(false);
-              enqueueSnackbar(error.response.data.message, {
+              enqueueSnackbar(authError(error), {
                 variant: "error"
               });
             })
+            .finally(() => setLoading(false));
         }}
       >
         <Form>
@@ -116,7 +115,7 @@ export default function LoginTab() {
                 justifyContent="center"
               >
                 <Grid item>
-                  <LoginButton type="submit" icon={<LoginIcon />}>
+                  <LoginButton loading={loading} type="submit" icon={<LoginIcon />}>
                     Zaloguj
                   </LoginButton>
                 </Grid>
@@ -126,7 +125,7 @@ export default function LoginTab() {
                     disableRipple
                     variant="text"
                     color="primary"
-                    onClick={() => nagivate("/auth/register")}
+                    onClick={() => navigate("/auth/register")}
                   >
                     Nie mam konta
                   </Button>

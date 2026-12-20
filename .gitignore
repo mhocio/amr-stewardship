@@ -83,3 +83,6 @@ packages/react-devtools-timeline/dist
 
 # Temporary lock files from data generator
 data-generator/.~lock.*
+
+# Local Docker Compose settings
+/.env
