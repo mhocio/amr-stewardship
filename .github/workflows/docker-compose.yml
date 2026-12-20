@@ -23,6 +23,14 @@ jobs:
         curl -fsS --retry 30 --retry-delay 3 --retry-all-errors --max-time 10 http://localhost:9090/auth/login | grep -q 'id="root"'
         curl -fsS --retry 30 --retry-delay 3 --retry-all-errors --max-time 10 http://localhost:8081/v2/api-docs -o api.json
         jq -e '.paths["/api/auth/login"].post != null' api.json
+    - name: Verify the API rejects invalid credentials
+      run: |
+        status=$(curl -sS --max-time 15 -o response.json -w '%{http_code}' \
+          -H 'Content-Type: application/json' \
+          -d '{"username":"ci-invalid-user","password":"ci-invalid-password"}' \
+          http://localhost:8081/api/auth/login)
+        test "$status" = 403
+        jq -e '.authenticationToken == null and (.message | type == "string" and length > 0)' response.json
     - name: Show container status on failure
       if: failure()
       run: docker compose ps -a

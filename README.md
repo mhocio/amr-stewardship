@@ -9,7 +9,7 @@ Java 17 (Spring Boot), MySQL, React (MUI), Docker/Docker Compose
 - `src/main/java` – Spring Boot application (REST API, JWT security, FRAT/trend analytics)
 - `src/main/resources` – configuration, templates, static assets (including `robots.txt`)
 - `frontend/` – React SPA with protected routes and upload/import flows
-- `.github/workflows` – CI for Maven and Node.js
+- `.github/workflows` – CI for Maven, Node.js and Docker Compose
 
 ## Prerequisites
 - Docker + Docker Compose **or** local MySQL 5.7/8.0 running on `localhost:3306`
@@ -60,13 +60,20 @@ npm start
 The dev server runs on `http://localhost:3000` and proxies API calls to `REACT_APP_API_BASE_URL` if set.
 
 ## Testing
-- Backend: `mvn -DskipTests package` (or `mvn test` once a test DB is available)
-- Frontend: `npm test` (watch) or `npm run build` for a production bundle
+
+Run `./mvnw -B -ntp verify -DfailIfNoTests=true` from the repository root with Java 17.
+Each Spring test context uses its own in-memory H2 database. No local MySQL setup is required for these tests.
+
+From `frontend/`, run `npm ci`, then `npm test -- --watchAll=false --runInBand` for the full suite.
+Run `npm run build` to check the production bundle.
 
 ## CI (GitHub Actions)
-- **Java CI with Maven**: provisions MySQL in the workflow and builds the Spring Boot app.
-- **Node.js CI**: installs dependencies in `frontend/` and runs `npm run build`.
-Workflows live in `.github/workflows/`.
+
+Every pull request, including updates to an open PR, and every push to `main` triggers three workflows in `.github/workflows/`.
+
+- **Java CI with Maven** runs the unit and integration tests and verifies the backend package.
+- **Node.js CI** runs the full React suite and production build on Node 16.14.1 and 16.x.
+- **Docker Compose CI** starts MySQL, Spring Boot and Nginx with `.env.example`. It checks the frontend entry point, API documentation and rejection of invalid credentials, then shuts down the stack.
 
 ## Robots.txt
 - Backend serves `src/main/resources/static/robots.txt` to discourage indexing of API endpoints.
