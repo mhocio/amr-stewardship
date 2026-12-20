@@ -4,7 +4,9 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -16,11 +18,14 @@ jobs:
       run: cp .env.example .env
     - name: Build and start services
       run: docker compose up --build -d
-    - name: Wait for services to be ready
+    - name: Check the frontend and API
       run: |
-        timeout 60 bash -c 'until curl -f http://localhost:8081/swagger-ui.html; do sleep 5; done'
-        timeout 60 bash -c 'until curl -f http://localhost:9090; do sleep 5; done'
-    - name: Run integration tests (if any)
-      run: echo "Add integration tests here, e.g., API calls or Selenium"
+        curl -fsS --retry 30 --retry-delay 3 --retry-all-errors --max-time 10 http://localhost:9090/auth/login | grep -q 'id="root"'
+        curl -fsS --retry 30 --retry-delay 3 --retry-all-errors --max-time 10 http://localhost:8081/v2/api-docs -o api.json
+        jq -e '.paths["/api/auth/login"].post != null' api.json
+    - name: Show container status on failure
+      if: failure()
+      run: docker compose ps -a
     - name: Stop services
+      if: always()
       run: docker compose down
