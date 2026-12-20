@@ -18,8 +18,22 @@ Java 17 (Spring Boot), MySQL, React (MUI), Docker/Docker Compose
 
 ## Quick start (Docker Compose)
 ```bash
-BACKEND_PORT=8080 FRONTEND_PORT=3000 API_BASE_URL=http://localhost:8080/api docker-compose up --build
+# From the repository root, keep any existing local settings.
+cp -n .env.example .env
+docker compose up --build
 ```
+Compose reads three settings from the root `.env` file. Exported shell variables take precedence.
+
+| Variable | Example | Purpose |
+| --- | --- | --- |
+| `BACKEND_PORT` | `8080` | Host port mapped to Spring Boot on container port 8080. |
+| `FRONTEND_PORT` | `3000` | Host port mapped to Nginx on container port 80. |
+| `API_BASE_URL` | `http://localhost:8080/api` | API address reachable from the browser, passed to React at build time. |
+
+If you change `BACKEND_PORT`, update `API_BASE_URL` to match and rerun `docker compose up --build`. Use a hostname the browser can reach when accessing the app remotely. Keep credentials out of the frontend URL.
+
+With the example settings:
+
 - Backend available at `http://localhost:8080`
 - Frontend (Nginx build) at `http://localhost:3000`
 
@@ -114,7 +128,7 @@ Plan: make insights easier to compare, export, and explain.
 ### Infrastructure and DevOps
 Plan: simplify setup and reduce surprises in production.
 - [ ] Add health checks to Docker and docker-compose for backend, frontend, and DB.
-- [ ] Provide `.env.example` and document all required environment variables.
+- [x] Provide `.env.example` and document all required environment variables.
 - [ ] Centralize API base URL config for frontend and containers.
 - [ ] Add DB migrations (Flyway or Liquibase) to avoid manual schema updates.
 - [ ] Add nightly backups and a restore checklist for MySQL.
